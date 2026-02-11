@@ -3,16 +3,67 @@
 <head>
     <meta charset="UTF-8">
     <title>Image Compressor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        body { font-family: Arial, sans-serif; background: #f0f0f0; text-align: center; padding: 20px; }
-        nav { margin-bottom: 20px; }
-        nav a { margin: 0 10px; text-decoration: none; color: #0077ff; font-weight: bold; }
-        nav a:hover { text-decoration: underline; }
-        input[type="file"] { margin: 10px 0; }
-        #preview { max-width: 300px; margin-top: 10px; }
-        #downloadBtn { margin-top: 15px; padding: 10px 20px; font-size: 16px; }
-        label { font-weight: bold; }
+        /* General */
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* Navigation */
+        nav {
+            margin-bottom: 20px;
+        }
+        nav a {
+            display: inline-block;
+            margin: 5px;
+            text-decoration: none;
+            color: #0077ff;
+            font-weight: bold;
+        }
+        nav a:hover {
+            text-decoration: underline;
+        }
+        hr { margin-bottom: 20px; }
+
+        /* Image Preview */
+        #preview {
+            max-width: 100%;
+            height: auto;
+            margin-top: 10px;
+        }
+
+        /* Input & Slider */
+        input[type="file"],
+        #resizeSlider,
+        #downloadBtn {
+            width: 90%;
+            max-width: 400px;
+            margin: 10px 0;
+            padding: 8px;
+        }
+
+        label { font-weight: bold; display: block; margin-top: 10px; }
+
         #sizeInfo { margin-top: 5px; }
+
+        /* Button */
+        #downloadBtn {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background: #0077ff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        #downloadBtn:hover {
+            background: #005bb5;
+        }
     </style>
 </head>
 <body>
@@ -32,8 +83,6 @@
     <input type="file" id="fileInput" accept="image/*">
     <div id="sizeInfo"></div>
     <img id="preview" src="" alt="Image Preview">
-
-    <br><br>
 
     <!-- Resize Slider -->
     <label for="resizeSlider">Resize KB:</label>
