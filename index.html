@@ -1,162 +1,99 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Smart Image Compressor</title>
-
-<style>
-body{
-  font-family: Arial;
-  background:#0f172a;
-  color:white;
-  text-align:center;
-  padding:20px;
-}
-.container{
-  max-width:700px;
-  margin:auto;
-  background:#1e293b;
-  padding:20px;
-  border-radius:10px;
-}
-.preview{
-  display:flex;
-  gap:20px;
-  justify-content:center;
-  align-items:center;
-  flex-wrap:wrap;
-}
-img{
-  max-width:250px;
-  border-radius:10px;
-}
-.controls{
-  margin-top:20px;
-}
-input[type=range]{
-  width:80%;
-}
-.info{
-  color:#38bdf8;
-  margin-top:10px;
-}
-button{
-  padding:10px 20px;
-  margin-top:15px;
-  cursor:pointer;
-}
-</style>
-
+    <meta charset="UTF-8">
+    <title>Image Compressor</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f0f0; text-align: center; padding: 20px; }
+        nav { margin-bottom: 20px; }
+        nav a { margin: 0 10px; text-decoration: none; color: #0077ff; font-weight: bold; }
+        nav a:hover { text-decoration: underline; }
+        input[type="file"] { margin: 10px 0; }
+        #preview { max-width: 300px; margin-top: 10px; }
+        #downloadBtn { margin-top: 15px; padding: 10px 20px; font-size: 16px; }
+        label { font-weight: bold; }
+        #sizeInfo { margin-top: 5px; }
+    </style>
 </head>
 <body>
 
-<div class="container">
-  <h2>Image Compressor Tool</h2>
+    <!-- Navigation -->
+    <nav>
+        <a href="index.html">Home</a> |
+        <a href="about.html">About</a> |
+        <a href="privacy.html">Privacy Policy</a> |
+        <a href="contact.html">Contact</a>
+    </nav>
+    <hr>
 
-  <input type="file" id="upload" accept="image/*">
+    <h1>Online Image Compressor</h1>
 
-  <div class="preview" id="previewSection" style="display:none;">
-    <img id="previewImg">
-    <div>
-      <div class="info" id="originalSize"></div>
-    </div>
-  </div>
+    <!-- File Upload -->
+    <input type="file" id="fileInput" accept="image/*">
+    <div id="sizeInfo"></div>
+    <img id="preview" src="" alt="Image Preview">
 
-  <div class="controls" id="controls" style="display:none;">
-    <p>Set Target Size (KB)</p>
+    <br><br>
 
-    <input type="range" id="kbSlider" min="50" max="1000" value="200">
-    <br>
-    <input type="number" id="kbInput" value="200"> KB
-    <br>
+    <!-- Resize Slider -->
+    <label for="resizeSlider">Resize KB:</label>
+    <input type="range" id="resizeSlider" min="10" max="500" value="100">
+    <span id="resizeValue">100 KB</span>
 
-    <button onclick="compressImage()">Compress & Download</button>
-  </div>
+    <br><br>
 
-</div>
+    <!-- Compress & Download -->
+    <button id="downloadBtn">Compress & Download</button>
 
-<script>
-let canvas, ctx;
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const preview = document.getElementById('preview');
+        const sizeInfo = document.getElementById('sizeInfo');
+        const resizeSlider = document.getElementById('resizeSlider');
+        const resizeValue = document.getElementById('resizeValue');
+        const downloadBtn = document.getElementById('downloadBtn');
 
-// size format
-function formatSize(bytes){
-  if(bytes < 1024) return bytes + " B";
-  else if(bytes < 1024*1024) return (bytes/1024).toFixed(2) + " KB";
-  else return (bytes/(1024*1024)).toFixed(2) + " MB";
-}
+        let selectedFile;
 
-// upload preview
-document.getElementById('upload').addEventListener('change', function(e){
-  const file = e.target.files[0];
-  if(!file) return;
+        fileInput.addEventListener('change', (e) => {
+            selectedFile = e.target.files[0];
+            if (selectedFile) {
+                preview.src = URL.createObjectURL(selectedFile);
+                sizeInfo.innerText = `Original size: ${(selectedFile.size/1024).toFixed(2)} KB`;
+            }
+        });
 
-  const reader = new FileReader();
-  reader.readAsDataURL(file);
+        resizeSlider.addEventListener('input', () => {
+            resizeValue.innerText = `${resizeSlider.value} KB`;
+        });
 
-  reader.onload = function(ev){
-    const img = new Image();
-    img.src = ev.target.result;
+        downloadBtn.addEventListener('click', () => {
+            if (!selectedFile) { alert("Please select an image first!"); return; }
 
-    img.onload = function(){
-      canvas = document.createElement('canvas');
-      ctx = canvas.getContext('2d');
-      canvas.width = img.width;
-      canvas.height = img.height;
-      ctx.drawImage(img,0,0);
+            const reader = new FileReader();
+            reader.readAsDataURL(selectedFile);
+            reader.onload = function() {
+                const img = new Image();
+                img.src = reader.result;
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
 
-      document.getElementById('previewImg').src = ev.target.result;
-      document.getElementById('originalSize').innerText =
-        "Original Size: " + formatSize(file.size);
-
-      document.getElementById('previewSection').style.display="flex";
-      document.getElementById('controls').style.display="block";
-    }
-  }
-});
-
-// slider & input sync
-kbSlider.oninput = () => kbInput.value = kbSlider.value;
-kbInput.oninput = () => kbSlider.value = kbInput.value;
-
-// base64 → blob
-function dataURLtoBlob(dataurl){
-  const arr = dataurl.split(',');
-  const mime = arr[0].match(/:(.*?);/)[1];
-  const bstr = atob(arr[1]);
-  let n = bstr.length;
-  const u8arr = new Uint8Array(n);
-  while(n--){
-    u8arr[n] = bstr.charCodeAt(n);
-  }
-  return new Blob([u8arr], {type:mime});
-}
-
-// compress & download (fixed)
-function compressImage(){
-  const targetKB = parseInt(document.getElementById('kbInput').value);
-
-  let quality = 0.9;
-  let blob, sizeKB, dataUrl;
-
-  do{
-    dataUrl = canvas.toDataURL('image/jpeg', quality);
-    blob = dataURLtoBlob(dataUrl);
-    sizeKB = blob.size/1024;
-    quality -= 0.05;
-  }while(sizeKB > targetKB && quality > 0.05);
-
-  // download using blob url (works in all browsers)
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = "compressed.jpg";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-</script>
+                    // compress using quality based on slider
+                    let quality = resizeSlider.value / 500;
+                    canvas.toBlob(function(blob) {
+                        const link = document.createElement('a');
+                        link.href = URL.createObjectURL(blob);
+                        link.download = 'compressed_' + selectedFile.name;
+                        link.click();
+                    }, 'image/jpeg', quality);
+                }
+            }
+        });
+    </script>
 
 </body>
 </html>
